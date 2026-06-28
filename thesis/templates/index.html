@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Model-Agnostic AI Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5" style="max-width: 700px;">
+        <h2 class="text-center text-dark mb-2">Smart Document Analyzer</h2>
+        <p class="text-center text-muted mb-4">BYOK Architecture & Multi-LLM Provider</p>
+        
+        <div class="card shadow-sm p-4 mb-4">
+            <form id="uploadForm">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">1. Select AI Model Provider</label>
+                    <select class="form-select" id="providerInput" name="provider">
+                        <option value="claude">Anthropic Claude 3.5 Sonnet (Recommended - Deep NLP)</option>
+                        <option value="gpt4o">OpenAI GPT-4o (Standard Fast Summary)</option>
+                        <option value="gemini">Google Gemini 1.5 Pro (Massive Context Window)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">2. Bring Your Own Key (BYOK)</label>
+                    <input type="password" class="form-control" id="apiKeyInput" placeholder="Enter API Key (Optional for Mock MVP)">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">3. Upload Document (PDF/TXT)</label>
+                    <input class="form-control" type="file" id="fileInput" name="file" required>
+                </div>
+                <button type="submit" class="btn btn-dark w-100 py-2">Run Analysis</button>
+            </form>
+        </div>
+
+        <div id="resultBox" class="d-none card shadow-sm p-4 border-success border-2">
+            <h5 class="text-success fw-bold">Executive Summary</h5>
+            <p id="summaryText" class="text-secondary mb-3"></p>
+            <h6 class="fw-bold">Generated Meta Tags:</h6>
+            <div id="keywordsList"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').onsubmit = async function(e) {
+            e.preventDefault();
+            let formData = new FormData();
+            formData.append("file", document.getElementById('fileInput').files[0]);
+            formData.append("provider", document.getElementById('providerInput').value);
+            formData.append("api_key", document.getElementById('apiKeyInput').value);
+
+            let response = await fetch('/analyze', { method: "POST", body: formData });
+            let result = await response.json();
+
+            if(result.status === "success") {
+                document.getElementById('resultBox').classList.remove('d-none');
+                document.getElementById('summaryText').innerText = result.summary;
+                let kwBox = document.getElementById('keywordsList');
+                kwBox.innerHTML = '';
+                result.keywords.forEach(kw => {
+                    let span = document.createElement('span');
+                    span.className = 'badge bg-outline-dark border text-dark me-1 p-2';
+                    span.innerText = kw;
+                    kwBox.appendChild(span);
+                });
+            }
+        };
+    </script>
+</body>
+</html>
